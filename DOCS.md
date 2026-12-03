@@ -448,7 +448,7 @@ Player items use the existing `players.inventory` column.
 
 ## 13. Server owner guide
 
-- **Adding items:** define them in rsg-core shared items (with `category` for filtering) and add the PNG to `html/images/`.
+- **Adding items:** define them in rsg-core shared items (with `category` for filtering) and add a PNG or WebP to `html/images/`. A missing `.png` falls back to the same name as `.webp` and vice versa; restart the server after adding new files. Other resources that build `nui://rsg-inventory/html/images/` links themselves do not get this fallback.
 - **Bigger player inventory:** set slots/weight in rsg-core; the config values are only fallbacks.
 - **Change default keys:** edit `Config.MappedKeys` (key names such as `'I'`). Players who already played keep their own binding; they rebind in the game's key settings.
 - **Mapping problems:** set `Config.UseKeyMapping = false` to go back to polling `Config.Keys` (control hashes).
@@ -466,7 +466,7 @@ Player items use the existing `players.inventory` column.
 
 | Problem | Fix |
 |---|---|
-| Items show no image | PNG missing in `html/images/` or `image` field mismatch |
+| Items show no image | PNG/WebP missing in `html/images/`, file name doesn't match the `image` field, or extension is not lower-case |
 | "Item is invalid" | Item not in rsg-core shared items (names are lower-cased) |
 | Can't open inventory | Player dead / last stand / handcuffed, or rsg-core not started first |
 | Shop won't sell | Player too far (coords set), out of stock, too heavy or not enough money — enable `Config.Debug` |

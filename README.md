@@ -2,7 +2,7 @@
 
 Slot/weight inventory for the RSG Framework (rsg-core) with a hotbar, persistent stashes, ground drops, shops with persistent stock, category filters, automatic coin exchange and a legacy-compatible API so existing RSG scripts keep working.
 
-**Version:** 3.6.0 · **Requires:** `rsg-core` 3.5.0 or newer, `oxmysql` · **ox_lib:** not required
+**Version:** 3.7.0 · **Requires:** `rsg-core` 3.5.0 or newer, `oxmysql` · **ox_lib:** not required
 
 > Developers: see **[DOCS.md](DOCS.md)** for the full API, data formats and integration examples.
 
@@ -55,7 +55,7 @@ Slot/weight inventory for the RSG Framework (rsg-core) with a hotbar, persistent
    ensure rsg-core
    ensure rsg-inventory
    ```
-3. Put item images (PNG, named after the item's `image` field) in `html/images/`.
+3. Put item images (PNG or WebP, named after the item's `image` field) in `html/images/`. If `image = 'bread.png'` and only `bread.webp` exists, the WebP is used (and the other way round). If both exist, the one named in `image` wins.
 4. **Database** — the `inventories` and `shop_stock` tables are created automatically on first start. For a manual install, set `Config.AutoDatabase = false` and import `install.sql`.
 5. Restart the server.
 

@@ -52,7 +52,33 @@ function totalWeight(map) {
 }
 
 const kg = (g) => (g / 1000).toFixed(1);
-const imgSrc = (it) => state.imagePath + (it.image || `${it.name}.png`);
+// PNG and WebP: the item's `image` file is tried first, then the same name with the other extension
+const imageFound = {};   // wanted url -> url that actually loads
+const imgBase = (it) => state.imagePath + (it.image || `${it.name}.png`);
+const imgSrc = (it) => imageFound[imgBase(it)] || imgBase(it);
+
+function imgFallback(img) {
+    const src = img.getAttribute('src');
+    const wanted = img.dataset.wanted || src;
+    const match = wanted.match(/^(.*?)(\.png|\.webp)?$/i);
+    const other = { '.png': ['.webp'], '.webp': ['.png'] }[(match[2] || '').toLowerCase()] || ['.png', '.webp'];
+    const tries = other.map((ext) => match[1] + ext);
+    const next = Number(img.dataset.tried || 0);
+    if (next >= tries.length) {
+        delete imageFound[wanted];
+        img.style.visibility = 'hidden';
+        return;
+    }
+    img.dataset.wanted = wanted;
+    img.dataset.tried = next + 1;
+    img.src = tries[next];
+}
+
+// remember which file worked so redraws don't request the missing one again
+document.addEventListener('load', (e) => {
+    const img = e.target;
+    if (img.tagName === 'IMG' && img.dataset.wanted) imageFound[img.dataset.wanted] = img.getAttribute('src');
+}, true);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ------------------------------------------------------------------ render */
@@ -78,7 +104,7 @@ function slotEl(invKey, slot, item, showKey) {
         html += '<div class="eq"></div>';
     }
     if (item) {
-        html += `<img src="${esc(imgSrc(item))}" onerror="this.style.visibility='hidden'">`;
+        html += `<img src="${esc(imgSrc(item))}" onerror="imgFallback(this)">`;
         html += `<div class="qty">${item.amount > 1 ? 'x' + item.amount : ''}</div>`;
         if (item.price !== undefined && invKey === 'other') html += `<div class="price">$${Number(item.price).toFixed(2)}</div>`;
         const q = item.info && typeof item.info.quality === 'number' ? item.info.quality : null;
@@ -316,7 +342,7 @@ document.addEventListener('mousemove', (e) => {
         d.active = true;
         d.el.classList.add('dragging');
         const g = $('ghost');
-        g.innerHTML = `<img src="${esc(imgSrc(d.item))}"><div class="qty">x${d.amount}</div>`;
+        g.innerHTML = `<img src="${esc(imgSrc(d.item))}" onerror="imgFallback(this)"><div class="qty">x${d.amount}</div>`;
         g.classList.remove('hidden');
     }
     const g = $('ghost');
@@ -726,7 +752,7 @@ function showItemBox(d) {
     box.className = `itembox itembox-${d.kind}`;
     const qty = d.kind === 'use' ? '' : `${d.amount}x `;
     box.innerHTML = `<div class="itembox-action">${esc(d.text || d.kind)}</div>
-        <img src="${esc(imgSrc(d.item))}" onerror="this.style.visibility='hidden'">
+        <img src="${esc(imgSrc(d.item))}" onerror="imgFallback(this)">
         <div class="itembox-label">${esc(qty + (d.item.label || d.item.name))}</div>`;
     const c = $('itembox-container');
     c.className = 'pos-' + (d.position || 'bottom');

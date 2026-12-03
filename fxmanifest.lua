@@ -3,7 +3,7 @@ rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aw
 game 'rdr3'
 
 description 'rsg-inventory'
-version '3.6.0'
+version '3.7.0'
 
 shared_scripts {
     '@rsg-core/shared/locale.lua',
@@ -30,6 +30,7 @@ files {
     'html/style.css',
     'html/app.js',
     'html/images/*.png',
+    'html/images/*.webp',
 }
 
 dependencies {

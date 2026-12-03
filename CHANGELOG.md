@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.7.0
+
+### Added
+- **WebP item images:** `html/images/` now accepts `.png` and `.webp`. If the file named in an item's `image` field is missing, the same name with the other extension is used, so shared items don't need editing.
+
 ## 3.6.0
 
 ### Added
